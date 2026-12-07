@@ -9,6 +9,16 @@ namespace SoftwareMetricsStudy
     {
         public decimal CalculateTotal(Order order)
         {
+            ValidateOrder(order);
+
+            decimal total = ApplyCustomerDiscount(order);
+            total = ApplyDiscountCode(order, total);
+
+            return total + CalculateShipping(order);
+        }
+
+        private void ValidateOrder(Order order)
+        {
             if (order.Subtotal < 0)
             {
                 throw new ArgumentException("Invalid subtotal");
@@ -18,12 +28,12 @@ namespace SoftwareMetricsStudy
             {
                 throw new ArgumentException("Invalid item count");
             }
+        }
 
-            decimal total = order.Subtotal;
+        private decimal ApplyCustomerDiscount(Order order)
+        {
             decimal discount = 0;
-            decimal shipping = 0;
 
-            // Customer discount
             if (order.Customer.CustomerType == "Regular"
                 && order.Subtotal >= 1000)
             {
@@ -40,9 +50,11 @@ namespace SoftwareMetricsStudy
                     ? 0.20m : 0.15m;
             }
 
-            total -= total * discount;
+            return order.Subtotal - order.Subtotal * discount;
+        }
 
-            // Discount codes
+        private decimal ApplyDiscountCode(Order order, decimal total)
+        {
             if (order.DiscountCode == "SAVE10")
             {
                 total -= total * 0.10m;
@@ -53,28 +65,29 @@ namespace SoftwareMetricsStudy
                 total -= total * 0.05m;
             }
 
-            // Free standard shipping
+            return total;
+        }
+
+        private decimal CalculateShipping(Order order)
+        {
             if (order.Subtotal >= 1500
                 && !order.ExpressShipping)
             {
-                return total;
+                return 0;
             }
 
-            // Shipping
             if (order.Customer.Country == "Denmark")
             {
-                shipping = order.ExpressShipping ? 79 : 39;
+                return order.ExpressShipping ? 79 : 39;
             }
             else if (order.Customer.Country == "Sweden")
             {
-                shipping = order.ExpressShipping ? 119 : 69;
+                return order.ExpressShipping ? 119 : 69;
             }
             else
             {
-                shipping = order.ExpressShipping ? 179 : 99;
+                return order.ExpressShipping ? 179 : 99;
             }
-
-            return total + shipping;
         }
     }
 }
