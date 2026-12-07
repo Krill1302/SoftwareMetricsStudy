@@ -4,7 +4,7 @@ using System.Text;
 
 namespace SoftwareMetricsStudy
 {
-    
+
     public class OrderService
     {
         public decimal CalculateTotal(Order order)
@@ -24,35 +24,20 @@ namespace SoftwareMetricsStudy
             decimal shipping = 0;
 
             // Customer discount
-            if (order.Customer.CustomerType == "Regular")
+            if (order.Customer.CustomerType == "Regular"
+                && order.Subtotal >= 1000)
             {
-                if (order.Subtotal >= 1000)
-                {
-                    discount = 0.05m;
-                }
+                discount = 0.05m;
             }
-            // Premium customer discount
             else if (order.Customer.CustomerType == "Premium")
             {
-                if (order.Subtotal >= 1000)
-                {
-                    discount = 0.15m;
-                }
-                else
-                {
-                    discount = 0.10m;
-                }
+                discount = order.Subtotal >= 1000
+                    ? 0.15m : 0.10m;
             }
             else if (order.Customer.CustomerType == "Business")
             {
-                if (order.Subtotal >= 1000)
-                {
-                    discount = 0.20m;
-                }
-                else
-                {
-                    discount = 0.15m;
-                }
+                discount = order.Subtotal >= 1000
+                    ? 0.20m : 0.15m;
             }
 
             total -= total * discount;
@@ -62,61 +47,34 @@ namespace SoftwareMetricsStudy
             {
                 total -= total * 0.10m;
             }
-            else if (order.DiscountCode == "BULK5")
+            else if (order.DiscountCode == "BULK5"
+                     && order.ItemCount >= 10)
             {
-                if (order.ItemCount >= 10)
-                {
-                    total -= total * 0.05m;
-                }
+                total -= total * 0.05m;
+            }
+
+            // Free standard shipping
+            if (order.Subtotal >= 1500
+                && !order.ExpressShipping)
+            {
+                return total;
             }
 
             // Shipping
             if (order.Customer.Country == "Denmark")
             {
-                if (order.ExpressShipping)
-                {
-                    shipping = 79;
-                }
-                else
-                {
-                    shipping = 39;
-                }
+                shipping = order.ExpressShipping ? 79 : 39;
             }
             else if (order.Customer.Country == "Sweden")
             {
-                if (order.ExpressShipping)
-                {
-                    shipping = 119;
-                }
-                else
-                {
-                    shipping = 69;
-                }
+                shipping = order.ExpressShipping ? 119 : 69;
             }
             else
             {
-                if (order.ExpressShipping)
-                {
-                    shipping = 179;
-                }
-                else
-                {
-                    shipping = 99;
-                }
+                shipping = order.ExpressShipping ? 179 : 99;
             }
 
-            // Free standard shipping
-            if (order.Subtotal >= 1500)
-            {
-                if (!order.ExpressShipping)
-                {
-                    shipping = 0;
-                }
-            }
-
-            total += shipping;
-
-            return total;
+            return total + shipping;
         }
     }
 }
