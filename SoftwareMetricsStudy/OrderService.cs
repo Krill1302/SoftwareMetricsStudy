@@ -31,6 +31,7 @@ namespace SoftwareMetricsStudy
                     discount = 0.05m;
                 }
             }
+            // Premium customer discount
             else if (order.Customer.CustomerType == "Premium")
             {
                 if (order.Subtotal >= 1000)
